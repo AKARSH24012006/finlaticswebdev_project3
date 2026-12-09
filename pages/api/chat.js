@@ -58,9 +58,11 @@ export default async function handler(req, res) {
     chunks.map((c, i) => ({ n: i + 1, id: c.id, index: c.index, similarity: c.similarity, content: c.content }))
   );
 
+  // The request body has already been read by Next.js. Listen to the response
+  // socket to detect a client disconnect while the SSE stream is running.
   let aborted = false;
-  req.on("close", () => {
-    aborted = true;
+  res.on("close", () => {
+    if (!res.writableEnded) aborted = true;
   });
 
   if (chunks.length === 0) {
